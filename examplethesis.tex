@@ -1049,7 +1049,7 @@ Everything else is the same as for MultiGauss trained on SIM only. This baseline
 
 \subsection{Training settings}
 
-Unless stated otherwise, all models in this thesis share the following settings. Each training step uses a batch of 64 clips, made up of 32 fully labelled clips and 32 MOS-only clips for the two-stage model. An epoch has 350 steps, and training runs for at most 30 epochs with the Adam optimiser, a learning rate of $10^{-4}$, and gradients clipped to a maximum norm of 5. Training stops early if the validation result has not improved for 15 epochs. After each epoch, the model is evaluated on the NISQA validation sets, and the weights from the epoch with the highest MOS PCC are kept. Appendix~\ref{app:trainingSettings} lists all settings.
+Unless stated otherwise, all models in this thesis share the following settings. Each training step uses a batch of 64 clips, made up of 32 fully labelled clips and 32 MOS-only clips for the two-stage model. An epoch has 350 steps, and training runs for at most 30 epochs with the Adam optimiser and a learning rate of $10^{-4}$. Training stops early if the validation result has not improved for 15 epochs. After each epoch, the model is evaluated on the NISQA validation sets, and the weights from the epoch with the highest MOS PCC are kept. Appendix~\ref{app:trainingSettings} lists all settings.
 
 \subsection{Experiment A: adding a separate MOS-only corpus}
 \label{sec:expA}
