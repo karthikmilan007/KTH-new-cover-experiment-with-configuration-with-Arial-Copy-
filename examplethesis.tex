@@ -1042,7 +1042,7 @@ The baseline for RQ3 is MultiGauss trained on fully labelled and MOS-only clips 
   \mathcal{L}_{\text{MOS-only}} = \frac{1}{2}\log \Sigma_{\text{MOS,MOS}} + \frac{\big(y_{\text{MOS}} - \mu_{\text{MOS}}\big)^2}{2\,\Sigma_{\text{MOS,MOS}}} + \text{const.}
   \label{eq:marginalLoss}
 \end{equation}
-Everything else is the same as for MultiGauss trained on SIM only. This baseline follows the masked loss proposed in URGENT-MOS~\cite{wang_urgentmos_2026}, adapted to a Gaussian model. It uses the same data as the two-stage model but no special architecture, so it shows how much of any gain comes from the data itself.
+Everything else is the same as for MultiGauss trained on SIM only. This baseline follows the masked loss proposed in UrgentMOS~\cite{wang_urgentmos_2026}, adapted to a Gaussian model. It uses the same data as the two-stage model but no special architecture, so it shows how much of any gain comes from the data itself.
 
 \section{Experimental design}
 \label{sec:experimentalDesign}
