@@ -10,7 +10,7 @@ from matplotlib.patches import FancyBboxPatch
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix",
-                     "font.size": 7.3, "pdf.fonttype": 42})
+                     "font.size": 6.8, "pdf.fonttype": 42})
 GREY, BLUE, ORANGE = "#f2f2f2", "#dce8f6", "#fbe3d3"
 EB, EO, EG = "#2f6db5", "#d0682a", "#555555"
 
@@ -99,7 +99,7 @@ arrow(58.8, YQ, 56.2, YQ)
 Y2 = 12
 box(39, Y2, 10, 7, "Concatenate\n$608 + 16$")
 box(51, Y2, 10, 7, "Dense 64\nReLU")
-box(62, Y2, 10, 7, "Dense 32\nReLU")
+box(62, Y2, 10, 7, "Dense 32")
 box(72, Y2, 8, 7, "Dense 2")
 box(85.5, Y2, 15, 10,
     "$\\mu_m$, $\\sigma_m^2$ (softplus)\n"

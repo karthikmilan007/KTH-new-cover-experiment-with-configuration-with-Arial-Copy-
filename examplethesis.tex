@@ -453,14 +453,6 @@ Data med enbart MOS förbättrade MOS-prediktionen inom samma domän som dessa d
 % \babelpolyLangStop - otherwise the running headers will not be in the correct language
 
 
-\engExpl{If you add the class option \texttt{includeExtraAbstracts} in your \texttt{docuemntclass}, then you can enable abstracts/summaries in a number of languages. Include those versions of abstracts that you need.}
-\generalExpl{If you are an exchange student, use the relevant language or languages for abstracts for your home university, as this will often avoid the need for writing another thesis for your home university.}
-\generalExpl{If you are fluent in other languages, feel free to add the abstracts in one or more of them.}
-
-\engExpl{The set of languages that can be easily included are based on those languages that were used in theses at KTH in the period 2018-2019, along with several others that have been used in theses since.}
-\warningExpl{Note that you may need to augment the set of languages used in \texttt{polyglossia} or
-\texttt{babel} (see the file \texttt{kththesis.cls}). If you add a new language, when specifying the language for the abstract, use the three-letter ISO 639-2 Code – specifically the "B" (bibliographic) variant of these codes (note that this is the same language code used in DiVA).}
-
 \cleardoublepage
 \iftoggle{includeExtraAbstracts}{
 % To include abstracts in languages other than English and Swedish:
@@ -620,8 +612,6 @@ The generative AI tool Claude Code was used during this thesis for scripting, de
 
 \listoftables
 \cleardoublepage
-\lstlistoflistings\engExpl{If you have listings in your thesis. If not, then remove this preface page.}
-\cleardoublepage
 % Align the text expansion of the glossary entries
 \newglossarystyle{mylong}{%
   \setglossarystyle{long}%
@@ -635,8 +625,6 @@ The generative AI tool Claude Code was used during this thesis for scripting, de
 %\printglossary[type=\acronymtype, title={List of acronyms and abbreviations}]
 
 %\printnoidxglossary[style=mylong, title={List of acronyms and abbreviations}]
-\engExpl{The list of acronyms and abbreviations should be in alphabetical order based on the spelling of the acronym or abbreviation.
-}
 
 % if the nomenclature option was specified, then include the nomenclature page(s)
 \ifnomenclature
@@ -949,7 +937,7 @@ The work followed the five steps shown in Figure~\ref{fig:researchProcess}:
 
 \subsection{NISQA corpus}
 
-The NISQA corpus~\cite{mittag_nisqa_2021} is the source of all multidimensional labels in this thesis. Each clip has crowdsourced ratings for MOS and for the four P.804 dimensions, collected with on average about five ratings per clip and averaged into one score per quantity. The clips are English speech, about 6--12 seconds long. Table~\ref{tab:nisqaSplits} lists the parts used.
+The NISQA corpus~\cite{mittag_nisqa_2021} is the source of all multidimensional labels in this thesis. Each clip has crowdsourced ratings for MOS and for the four P.804 dimensions, collected with on average about five ratings per clip and averaged into one score per quantity. The clips are about 6--12 seconds long. The speech is English in all parts except NISQA\_TEST\_LIVETALK, which is German. Table~\ref{tab:nisqaSplits} lists the parts used.
 
 \begin{table}[!ht]
   \centering
@@ -1061,7 +1049,7 @@ Everything else is the same as for MultiGauss trained on SIM only. This baseline
 
 \subsection{Training settings}
 
-Unless stated otherwise, all models in this thesis share the following settings. Each training step uses a batch of 64 clips, made up of 32 fully labelled clips and 32 MOS-only clips for the two-stage model. An epoch has 350 steps, and training runs for at most 30 epochs with the Adam optimiser and a learning rate of $10^{-4}$. Training stops early if the validation result has not improved for 15 epochs. After each epoch, the model is evaluated on the NISQA validation sets, and the weights from the epoch with the highest MOS PCC are kept.
+Unless stated otherwise, all models in this thesis share the following settings. Each training step uses a batch of 64 clips, made up of 32 fully labelled clips and 32 MOS-only clips for the two-stage model. An epoch has 350 steps, and training runs for at most 30 epochs with the Adam optimiser, a learning rate of $10^{-4}$, and gradients clipped to a maximum norm of 5. Training stops early if the validation result has not improved for 15 epochs. After each epoch, the model is evaluated on the NISQA validation sets, and the weights from the epoch with the highest MOS PCC are kept. Appendix~\ref{app:trainingSettings} lists all settings.
 
 \subsection{Experiment A: adding a separate MOS-only corpus}
 \label{sec:expA}
@@ -1102,7 +1090,7 @@ The following studies were used to decide the configuration of the two-stage mod
 \begin{description}
 \item[Structure of the MOS stage.] A MOS stage that receives only the four predicted dimensions is compared with one that also receives the encoded speech features.
 \item[Teacher forcing or scheduled sampling.] During training, the MOS stage receives the true dimension values of the fully labelled clips (teacher forcing). This is compared with scheduled sampling~\cite{bengio_scheduled_2015}, where the true values are gradually replaced by the first stage's predictions, linearly over the first 20 of 30 epochs.
-\item[Batch ratio, Experiment~A setting.] With the batch size fixed at 64, the number of PSTN clips per batch is varied from 11 to 43 (20\,\% to 200\,\% of the NISQA clips).
+\item[Batch ratio, Experiment~A setting.] With the batch size fixed at 64, the number of PSTN clips per batch is varied from 11 to 48 (20\,\% to 300\,\% of the NISQA clips).
 \item[Batch ratio, Experiment~B setting.] The SIM:LIVE split of a 64-clip batch is varied: 56:8, 48:16, 32:32, 16:48 and 63:1.
 \item[Equal amounts of data.] Two checks of the Experiment~B result: a batch of 64 SIM plus 64 LIVE clips, so that the first stage sees as many fully labelled clips per step as MultiGauss does; and equal pools of 1\,020 SIM and 1\,020 LIVE clips, so that the LIVE clips are not repeated more often than the SIM clips.
 \item[Amount of multidimensional data.] The two-stage model is trained on only 500 NISQA clips, first with different shares of PSTN clips in a fixed total of 500, and then with 200 to 1\,000 PSTN clips added. MultiGauss is trained on the same 500 NISQA clips for comparison.
@@ -1208,7 +1196,7 @@ Figure~\ref{fig:architecture} shows the complete architecture layer by layer, wi
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\textwidth]{figures/thesis/architecture.pdf}
-  \caption{Architecture of the two-stage model, layer by layer, with the size of each intermediate representation for a 10-second clip. All dense layers except the last one of each stage are followed by a ReLU activation. The input $\vect{q}$ of Stage~2 is the true dimension values for fully labelled clips during training and Stage~1's predicted means $\vect{\mu}_d$ otherwise. The dashed arrow shows the path along which the MOS error of MOS-only clips trains Stage~1.}
+  \caption{Architecture of the two-stage model, layer by layer, with the size of each intermediate representation for a 10-second clip. ReLU activations are shown where they are used. The input $\vect{q}$ of Stage~2 is the true dimension values for fully labelled clips during training and Stage~1's predicted means $\vect{\mu}_d$ otherwise. The dashed arrow shows the path along which the MOS error of MOS-only clips trains Stage~1.}
   \label{fig:architecture}
 \end{figure}
 
@@ -1490,7 +1478,7 @@ In Experiment~B, the two-stage model was trained on NISQA\_TRAIN\_SIM with all f
   \end{adjustbox}
 \end{table}
 
-On the live validation clips, which come from the same domain as the MOS-only training data, the two-stage model predicted MOS clearly better than MultiGauss ($+0.073^{*}$). Loudness also improved there ($+0.102^{*}$). The other three dimensions did not improve, and none of the differences in them is significant. On the simulated validation clips the two-stage model was slightly worse, mainly in noisiness and discontinuity. On the held-out test sets, MOS was not significantly different, but the average over the five quantities was significantly lower ($-0.010^{*}$), mostly because of loudness ($-0.034^{*}$). Looking at the three test sets separately, the average was lower on all three (by 0.012 on FOR, 0.015 on P501 and 0.012 on LIVETALK), significantly so only on P501.
+On the live validation clips, which come from the same domain as the MOS-only training data, the two-stage model predicted MOS clearly better than MultiGauss ($+0.073^{*}$). Loudness also improved there ($+0.102^{*}$). The other three dimensions did not improve, and none of the differences in them is significant. On the simulated validation clips the two-stage model was slightly worse, mainly in noisiness and discontinuity. On the held-out test sets, MOS was not significantly different, but the average over the five quantities was significantly lower ($-0.010^{*}$), mostly because of loudness ($-0.034^{*}$). Looking at the three test sets separately, the average was lower on all three (by 0.012 on FOR, 0.015 on P501 and 0.012 on LIVETALK), significantly so only on P501. Appendix~\ref{app:perSet} gives the results for each test set.
 
 In short, the MOS-only LIVE data improved MOS prediction on live speech, the domain the data came from, but it did not improve the four dimensions in general.
 
@@ -1559,7 +1547,7 @@ The two-stage model was tuned in the setting of Experiment~A, with every setting
   \end{adjustbox}
 \end{table}
 
-Compared with the original recipe, the tuned model improved the average over the five quantities by 0.019$^{*}$, mostly through loudness ($+0.053^{*}$), without any loss in MOS. Compared with MultiGauss, it was now on par on the NISQA test sets: the average was 0.007 higher, which is not significant, and coloration was significantly better ($+0.015^{*}$). It kept the advantage on PSTN ($+0.018^{*}$). Tuning therefore closes the gap in the four dimensions that the original recipe has, but it does not produce a model that is clearly better than MultiGauss on NISQA. The tuned model was evaluated only in the Experiment~A setting.
+Compared with the original recipe, the tuned model improved the average over the five quantities by 0.019$^{*}$, mostly through loudness ($+0.053^{*}$), without any loss in MOS. Compared with MultiGauss, it was now on par on the NISQA test sets: the average was 0.007 higher, which is not significant, and coloration was significantly better ($+0.015^{*}$). It kept the advantage on PSTN ($+0.018^{*}$). Tuning therefore closes the gap in the four dimensions that the original recipe has, but it does not produce a model that is clearly better than MultiGauss on NISQA. The tuned model was evaluated only in the Experiment~A setting. Appendix~\ref{app:tuning} lists all settings that were tried.
 
 \section{Absolute accuracy of the predictions}
 \label{sec:resultsCalibration}
@@ -1665,7 +1653,7 @@ All four sub-goals of Section~\ref{sec:goals} were met. The MultiGauss baseline 
 
 The conclusions are limited in the following ways:
 \begin{itemize}
-\item \textbf{One source of dimension labels.} NISQA is the only corpus with P.804 dimension labels used in this thesis, and its speech is English. The results may differ for other languages, other kinds of degradation, or dimension labels collected in other tests.
+\item \textbf{One source of dimension labels.} NISQA is the only corpus with P.804 dimension labels used in this thesis, and its speech is English except for one German test set. The results may differ for other languages, other kinds of degradation, or dimension labels collected in other tests.
 \item \textbf{Few MOS-only training corpora.} The MOS-only data came from one separate corpus (PSTN) and from the live part of NISQA. Corpora with other content, such as synthetic or enhanced speech, were used only for evaluation.
 \item \textbf{Three training runs.} Each main setting was trained three times. This is enough to detect differences of about 0.01 with the bootstrap tests, but smaller effects may have been missed, and some design studies were run only once.
 \item \textbf{Design studies on test data.} The early design studies were scored on the test sets. No default setting was changed as a result, but these studies are less clean than the main comparisons.
@@ -1720,7 +1708,6 @@ The offset in the MOS predictions was identified but not corrected. The next ste
 
 
 
-\warningExpl{If you do not have an appendix, do not include the \textbackslash cleardoublepage command below; otherwise, the last page number in the metadata will be one too large.}
 \cleardoublepage
 \appendix
 \renewcommand{\chaptermark}[1]{\markboth{Appendix \thechapter\relax:\thinspace\relax#1}{}}
@@ -1767,125 +1754,247 @@ def train_step(model, optimizer, labelled, mos_only):
 
     optimizer.zero_grad()
     loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5)
     optimizer.step()
     return loss.item()
 \end{lstlisting}
 
 \cleardoublepage
-\chapter{Supporting materials}
-\label{sec:supportingMaterial}
-\generalExpl{Here is a place to add supporting material that can help others build upon your work. You can include files as attachments to the PDF file or indirectly via URLs. Alternatively, consider adding supporting material uploaded as separate files in DiVA.}
+\chapter{Training settings}
+\label{app:trainingSettings}
 
-% Attach the BibTeX for your references to make it easy for a reader to find and use them
-The BibTeX references used in this thesis are attached. \attachfile[description={references.bib}]{references.bib}
+Table~\ref{tab:appSettings} lists the settings shared by all models trained in this thesis for the main experiments, and Table~\ref{tab:appBatches} lists what differs between them. The published MultiGauss checkpoint used in Experiment~A was not retrained and is not covered by these tables.
 
-% Attach source code file(s) or add a URL to the github or other repository
-Some source code relevant to this project can be found at \url{https://github.com/gqmaguirejr/E-learning} and \url{https://github.com/gqmaguirejr/Canvas-tools}.
+\begin{table}[!ht]
+  \centering
+  \caption{Settings shared by all models trained for the main experiments.}
+  \label{tab:appSettings}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{p{4.6cm}p{8.2cm}}
+    \toprule
+    Setting & Value \\
+    \midrule
+    Input features & XLS-R (two billion parameters), layer 12, not fine-tuned \\
+    Clip length & 10 seconds (500 feature vectors of 1\,920 values) \\
+    Encoder & 2 convolutional layers, 32 channels, kernel size 5 \\
+    Normalisation and pooling & layer normalisation, max pooling by 5 in each layer \\
+    Dropout & 0.3, in the encoder only \\
+    Optimiser & Adam, constant learning rate $10^{-4}$, no weight decay \\
+    Gradient clipping & maximum norm 5 \\
+    Batch size & 64 clips, drawn at random with replacement \\
+    Steps per epoch & 350 \\
+    Maximum number of epochs & 30 \\
+    Early stopping & after 15 epochs without improvement \\
+    Checkpoint selection & highest MOS PCC reached on either NISQA validation set \\
+    Runs per model & 3, without a fixed random seed \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-Your reader can access the attached (embedded) files using a PDF tool such as Adobe Acrobat Reader using the paperclip icon in the left menu, as shown in \Cref{fig:PDFreaderPaperclipExample} or by right-clicking on the push-pin icon in the PDF file and then using the menu to save the embedded file as shown in \Cref{fig:PDFreaderPushpinExample}.
+\begin{table}[!ht]
+  \centering
+  \caption{Settings that differ between the trained models. The batch column gives the number of clips with all five labels and with MOS only.}
+  \label{tab:appBatches}
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llllll}
+    \toprule
+    Model & Exp. & All five labels & MOS only & Batch & Dense layers \\
+    \midrule
+    Two-stage model & A & NISQA SIM and LIVE & PSTN\_TRAIN12K & 32 + 32 & see Figure~\ref{fig:architecture} \\
+    Two-stage model & B & NISQA SIM & NISQA LIVE & 32 + 32 & see Figure~\ref{fig:architecture} \\
+    MultiGauss (SIM) & B & NISQA SIM & none & 64 + 0 & 64, 32, 20 \\
+    MultiGauss, masked loss & B & NISQA SIM & NISQA LIVE & 32 + 32 & 64, 32, 20 \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-An argument for including supporting material in the PDF file is that it will be available to anyone who has a copy of the PDF file. As a result, they do not have to look elsewhere for this material. This comes at the cost of a larger PDF file. However, the embedded files are encoded into a compressed stream within the PDF file; thus, reducing the number of additional bytes. For example, the references.bib file that was used in this example is \SI{10617}{\byte} in size but only occupies \SI{4261}{\byte} in the PDF file.
+The tuned two-stage model of Section~\ref{sec:resultsTuning} differs from the two-stage model of Experiment~A in four ways:
+\begin{itemize}
+\item the peak learning rate is $3\times10^{-4}$, with a linear warm-up over the first epoch followed by a cosine decay to 1\,\% of the peak;
+\item the dimension loss is multiplied by 4;
+\item the checkpoint is selected on the average PCC of the four dimensions on the NISQA validation sets;
+\item training stops early only when neither the validation MOS PCC nor the validation average of the four dimensions has improved for 15 epochs.
+\end{itemize}
 
-\warningExpl{DiVA is limited to $\approx$\SI{1}{\giga\byte} for each supporting file. If you have very large amounts of supporting material, you will probably want to use one of the data repositories. For additional help with this, contact KTH Library via 
-\href{mailto:researchdata@kth.se}{researchdata@kth.se}.\\As of Spring 2024, there are plans to migrate this supporting data from DiVA to a research data repository.
-}
-
-\begin{figure}[!ht]
-  \begin{center}
-    \includegraphics[width=0.50\textwidth]{README_notes/pdf-viewer-attached-files.png}
-  \end{center}
-  \caption{Adobe Acrobat Reader using the paperclip icon for the attached references.bib file}
-  \label{fig:PDFreaderPaperclipExample}
-\end{figure}
-\FloatBarrier
-
-\begin{figure}[!ht]
-  \begin{center}
-    \includegraphics[width=0.99\textwidth]{README_notes/Bib-save-embedded-example.png}
-  \end{center}
-  \caption{Adobe Acrobat Reader after right-clicking on the push-pin icon for the attached references.bib file}
-  \label{fig:PDFreaderPushpinExample}
-\end{figure}
-\FloatBarrier
 \cleardoublepage
+\chapter{Additional results}
+\label{app:additionalResults}
 
-\chapter{Something Extra}
-\sweExpl{svensk: Extra Material som Bilaga}
+This appendix gives results that are only summarised in Chapter~\ref{ch:resultsAndAnalysis}. The average (Avg.) is taken over MOS and the four dimensions. Significance was not tested separately for the tables in this appendix; the tested comparisons are in Chapter~\ref{ch:resultsAndAnalysis}.
 
-\section{Just for testing KTH colors}
-\iftoggle{digitaloutput}{
-    \textbf{You have selected to optimize for digital output}
-}{
-    \textbf{You have selected to optimize for print output}
-}
+\section{Experiment B on each evaluation set}
+\label{app:perSet}
 
-\begin{itemize}[noitemsep]
-    \item Primary color
-    \begin{itemize}
-    \item \textcolor{kth-blue}{kth-blue \iftoggle{digitaloutput}{
-    actually Deep sea
-    }{}} {\color{kth-blue} \rule{0.3\linewidth}{1mm} }\\
+Table~\ref{tab:appPerSet} shows the PCC on each evaluation set with the standard deviation over the three training runs. Loudness on TEST\_FOR is the hardest case for all three models, with a PCC below 0.48. The LIVETALK set is in German, while all training clips are in English, yet the MOS PCC there is close to that on the other two test sets.
 
-    \item \textcolor{kth-blue80}{kth-blue80} {\color{kth-blue80} \rule{0.3\linewidth}{1mm} }\\
-\end{itemize}
+\begin{table}[!ht]
+  \centering
+  \caption{Experiment B: PCC on each evaluation set, mean $\pm$ standard deviation over three training runs. MultiGauss (SIM) is trained on NISQA\_TRAIN\_SIM only; the other two models also use NISQA\_TRAIN\_LIVE with MOS only.}
+  \label{tab:appPerSet}
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llcccccc}
+    \toprule
+    Evaluation set & Model & MOS & NOI & COL & DIS & LOUD & Avg. \\
+    \midrule
+    TEST\_FOR & Two-stage & 0.909\,{\scriptsize$\pm$\,0.005} & 0.865\,{\scriptsize$\pm$\,0.010} & 0.908\,{\scriptsize$\pm$\,0.009} & 0.926\,{\scriptsize$\pm$\,0.005} & 0.436\,{\scriptsize$\pm$\,0.016} & 0.809\,{\scriptsize$\pm$\,0.006} \\
+    (240 clips) & Masked loss & 0.912\,{\scriptsize$\pm$\,0.004} & 0.871\,{\scriptsize$\pm$\,0.005} & 0.904\,{\scriptsize$\pm$\,0.008} & 0.942\,{\scriptsize$\pm$\,0.004} & 0.473\,{\scriptsize$\pm$\,0.025} & 0.821\,{\scriptsize$\pm$\,0.008} \\
+     & MultiGauss (SIM) & 0.908\,{\scriptsize$\pm$\,0.007} & 0.874\,{\scriptsize$\pm$\,0.006} & 0.909\,{\scriptsize$\pm$\,0.006} & 0.936\,{\scriptsize$\pm$\,0.002} & 0.475\,{\scriptsize$\pm$\,0.033} & 0.821\,{\scriptsize$\pm$\,0.004} \\
+    \midrule
+    TEST\_P501 & Two-stage & 0.923\,{\scriptsize$\pm$\,0.005} & 0.893\,{\scriptsize$\pm$\,0.005} & 0.865\,{\scriptsize$\pm$\,0.005} & 0.861\,{\scriptsize$\pm$\,0.009} & 0.646\,{\scriptsize$\pm$\,0.023} & 0.838\,{\scriptsize$\pm$\,0.005} \\
+    (240 clips) & Masked loss & 0.926\,{\scriptsize$\pm$\,0.010} & 0.900\,{\scriptsize$\pm$\,0.005} & 0.873\,{\scriptsize$\pm$\,0.010} & 0.906\,{\scriptsize$\pm$\,0.002} & 0.679\,{\scriptsize$\pm$\,0.045} & 0.857\,{\scriptsize$\pm$\,0.013} \\
+     & MultiGauss (SIM) & 0.923\,{\scriptsize$\pm$\,0.001} & 0.901\,{\scriptsize$\pm$\,0.002} & 0.859\,{\scriptsize$\pm$\,0.003} & 0.897\,{\scriptsize$\pm$\,0.007} & 0.684\,{\scriptsize$\pm$\,0.018} & 0.853\,{\scriptsize$\pm$\,0.006} \\
+    \midrule
+    TEST\_LIVETALK & Two-stage & 0.901\,{\scriptsize$\pm$\,0.003} & 0.752\,{\scriptsize$\pm$\,0.015} & 0.867\,{\scriptsize$\pm$\,0.008} & 0.849\,{\scriptsize$\pm$\,0.006} & 0.755\,{\scriptsize$\pm$\,0.015} & 0.825\,{\scriptsize$\pm$\,0.002} \\
+    (232 clips) & Masked loss & 0.909\,{\scriptsize$\pm$\,0.005} & 0.770\,{\scriptsize$\pm$\,0.019} & 0.868\,{\scriptsize$\pm$\,0.005} & 0.844\,{\scriptsize$\pm$\,0.035} & 0.796\,{\scriptsize$\pm$\,0.009} & 0.837\,{\scriptsize$\pm$\,0.009} \\
+     & MultiGauss (SIM) & 0.913\,{\scriptsize$\pm$\,0.007} & 0.771\,{\scriptsize$\pm$\,0.008} & 0.868\,{\scriptsize$\pm$\,0.008} & 0.840\,{\scriptsize$\pm$\,0.010} & 0.793\,{\scriptsize$\pm$\,0.007} & 0.837\,{\scriptsize$\pm$\,0.002} \\
+    \midrule
+    Test sets, pooled & Two-stage & 0.906\,{\scriptsize$\pm$\,0.003} & 0.843\,{\scriptsize$\pm$\,0.006} & 0.876\,{\scriptsize$\pm$\,0.002} & 0.872\,{\scriptsize$\pm$\,0.003} & 0.606\,{\scriptsize$\pm$\,0.017} & 0.821\,{\scriptsize$\pm$\,0.003} \\
+    (712 clips) & Masked loss & 0.914\,{\scriptsize$\pm$\,0.005} & 0.844\,{\scriptsize$\pm$\,0.008} & 0.882\,{\scriptsize$\pm$\,0.006} & 0.895\,{\scriptsize$\pm$\,0.011} & 0.640\,{\scriptsize$\pm$\,0.026} & 0.835\,{\scriptsize$\pm$\,0.004} \\
+     & MultiGauss (SIM) & 0.913\,{\scriptsize$\pm$\,0.004} & 0.840\,{\scriptsize$\pm$\,0.006} & 0.877\,{\scriptsize$\pm$\,0.003} & 0.883\,{\scriptsize$\pm$\,0.003} & 0.640\,{\scriptsize$\pm$\,0.013} & 0.831\,{\scriptsize$\pm$\,0.002} \\
+    \midrule
+    VAL\_SIM & Two-stage & 0.918\,{\scriptsize$\pm$\,0.003} & 0.869\,{\scriptsize$\pm$\,0.002} & 0.850\,{\scriptsize$\pm$\,0.002} & 0.862\,{\scriptsize$\pm$\,0.005} & 0.789\,{\scriptsize$\pm$\,0.002} & 0.858\,{\scriptsize$\pm$\,0.001} \\
+    (2\,500 clips) & Masked loss & 0.921\,{\scriptsize$\pm$\,0.001} & 0.880\,{\scriptsize$\pm$\,0.001} & 0.857\,{\scriptsize$\pm$\,0.001} & 0.877\,{\scriptsize$\pm$\,0.003} & 0.795\,{\scriptsize$\pm$\,0.002} & 0.866\,{\scriptsize$\pm$\,0.001} \\
+     & MultiGauss (SIM) & 0.920\,{\scriptsize$\pm$\,0.001} & 0.878\,{\scriptsize$\pm$\,0.002} & 0.853\,{\scriptsize$\pm$\,0.003} & 0.875\,{\scriptsize$\pm$\,0.001} & 0.790\,{\scriptsize$\pm$\,0.003} & 0.863\,{\scriptsize$\pm$\,0.001} \\
+    \midrule
+    VAL\_LIVE & Two-stage & 0.868\,{\scriptsize$\pm$\,0.006} & 0.641\,{\scriptsize$\pm$\,0.023} & 0.549\,{\scriptsize$\pm$\,0.010} & 0.571\,{\scriptsize$\pm$\,0.023} & 0.688\,{\scriptsize$\pm$\,0.013} & 0.663\,{\scriptsize$\pm$\,0.002} \\
+    (200 clips) & Masked loss & 0.848\,{\scriptsize$\pm$\,0.004} & 0.672\,{\scriptsize$\pm$\,0.004} & 0.572\,{\scriptsize$\pm$\,0.005} & 0.579\,{\scriptsize$\pm$\,0.037} & 0.674\,{\scriptsize$\pm$\,0.026} & 0.669\,{\scriptsize$\pm$\,0.010} \\
+     & MultiGauss (SIM) & 0.794\,{\scriptsize$\pm$\,0.024} & 0.669\,{\scriptsize$\pm$\,0.021} & 0.536\,{\scriptsize$\pm$\,0.017} & 0.604\,{\scriptsize$\pm$\,0.018} & 0.585\,{\scriptsize$\pm$\,0.011} & 0.638\,{\scriptsize$\pm$\,0.012} \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-\item  Secondary colors
-\begin{itemize}[noitemsep]
-    \item \textcolor{kth-lightblue}{kth-lightblue \iftoggle{digitaloutput}{
-    actually Stratosphere
-    }{}} {\color{kth-lightblue} \rule{0.3\linewidth}{1mm} }\\
+Table~\ref{tab:appRmse} shows the RMSE for the same models. The difference between the two-stage model and the other two is largest for MOS, where the predictions of the two-stage model are too high (Section~\ref{sec:resultsCalibration}).
 
-    \item \textcolor{kth-lightred}{kth-lightred \iftoggle{digitaloutput}{
-    actually Fluorescence}{}} {\color{kth-lightred} \rule{0.3\linewidth}{1mm} }\\
+\begin{table}[!ht]
+  \centering
+  \caption{Experiment B: RMSE on each evaluation set, mean over three training runs. Lower is better.}
+  \label{tab:appRmse}
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llcccccc}
+    \toprule
+    Evaluation set & Model & MOS & NOI & COL & DIS & LOUD & Avg. \\
+    \midrule
+    TEST\_FOR & Two-stage & 0.778 & 0.450 & 0.395 & 0.462 & 0.689 & 0.555 \\
+    (240 clips) & Masked loss & 0.409 & 0.393 & 0.370 & 0.402 & 0.672 & 0.449 \\
+     & MultiGauss (SIM) & 0.425 & 0.405 & 0.355 & 0.402 & 0.685 & 0.454 \\
+    \midrule
+    TEST\_P501 & Two-stage & 0.926 & 0.547 & 0.473 & 0.527 & 0.691 & 0.633 \\
+    (240 clips) & Masked loss & 0.509 & 0.492 & 0.433 & 0.436 & 0.661 & 0.506 \\
+     & MultiGauss (SIM) & 0.521 & 0.495 & 0.445 & 0.440 & 0.668 & 0.514 \\
+    \midrule
+    TEST\_LIVETALK & Two-stage & 0.753 & 0.586 & 0.410 & 0.552 & 0.453 & 0.551 \\
+    (232 clips) & Masked loss & 0.443 & 0.637 & 0.388 & 0.523 & 0.434 & 0.485 \\
+     & MultiGauss (SIM) & 0.464 & 0.606 & 0.406 & 0.553 & 0.429 & 0.492 \\
+    \midrule
+    Test sets, pooled & Two-stage & 0.823 & 0.530 & 0.428 & 0.515 & 0.623 & 0.584 \\
+    (712 clips) & Masked loss & 0.456 & 0.515 & 0.398 & 0.456 & 0.601 & 0.485 \\
+     & MultiGauss (SIM) & 0.472 & 0.507 & 0.404 & 0.468 & 0.607 & 0.492 \\
+    \midrule
+    VAL\_SIM & Two-stage & 0.688 & 0.549 & 0.556 & 0.578 & 0.556 & 0.585 \\
+    (2\,500 clips) & Masked loss & 0.488 & 0.496 & 0.522 & 0.552 & 0.538 & 0.519 \\
+     & MultiGauss (SIM) & 0.497 & 0.498 & 0.521 & 0.526 & 0.537 & 0.516 \\
+    \midrule
+    VAL\_LIVE & Two-stage & 0.679 & 0.624 & 0.532 & 0.593 & 0.670 & 0.620 \\
+    (200 clips) & Masked loss & 0.422 & 0.557 & 0.519 & 0.629 & 0.664 & 0.558 \\
+     & MultiGauss (SIM) & 0.460 & 0.562 & 0.548 & 0.579 & 0.739 & 0.578 \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-    \item \textcolor{kth-lightred80}{kth-lightred80} {\color{kth-lightred80} \rule{0.3\linewidth}{1mm} }\\
+\FloatBarrier
+\section{Batch ratio in Experiment B}
+\label{app:ratio}
 
-    \item \textcolor{kth-lightgreen}{kth-lightgreen \iftoggle{digitaloutput}{
-    actually Front-lawn}{}} {\color{kth-lightgreen} \rule{0.3\linewidth}{1mm} }\\
+Table~\ref{tab:appRatio} gives the values for every quantity behind Figure~\ref{fig:batchRatio}(b).
 
-    \item \textcolor{kth-coolgray}{kth-coolgray \iftoggle{digitaloutput}{
-    actually Office}{}} {\color{kth-coolgray} \rule{0.3\linewidth}{1mm} }\\
+\begin{table}[!ht]
+  \centering
+  \caption{Experiment B setting: PCC of the two-stage model for different numbers of SIM and LIVE clips in a 64-clip batch. Mean of three training runs.}
+  \label{tab:appRatio}
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lcccccc}
+    \toprule
+    SIM:LIVE & MOS & NOI & COL & DIS & LOUD & Avg. \\
+    \midrule
+    \multicolumn{7}{l}{\emph{NISQA\_VAL\_LIVE}} \\
+    63:1 & 0.857 & 0.631 & 0.525 & 0.577 & 0.661 & 0.650 \\
+    56:8 & 0.856 & 0.613 & 0.536 & 0.584 & 0.650 & 0.648 \\
+    48:16 & 0.857 & 0.635 & 0.555 & 0.556 & 0.694 & 0.659 \\
+    32:32 & 0.868 & 0.641 & 0.549 & 0.571 & 0.688 & 0.663 \\
+    16:48 & 0.864 & 0.635 & 0.553 & 0.543 & 0.683 & 0.656 \\
+    MultiGauss (SIM) & 0.794 & 0.669 & 0.536 & 0.604 & 0.585 & 0.638 \\
+    \midrule
+    \multicolumn{7}{l}{\emph{Test sets, pooled}} \\
+    63:1 & 0.907 & 0.843 & 0.877 & 0.877 & 0.614 & 0.823 \\
+    56:8 & 0.903 & 0.840 & 0.872 & 0.879 & 0.624 & 0.824 \\
+    48:16 & 0.908 & 0.844 & 0.882 & 0.875 & 0.618 & 0.825 \\
+    32:32 & 0.906 & 0.843 & 0.876 & 0.872 & 0.606 & 0.821 \\
+    16:48 & 0.902 & 0.839 & 0.869 & 0.884 & 0.618 & 0.823 \\
+    MultiGauss (SIM) & 0.913 & 0.840 & 0.877 & 0.883 & 0.640 & 0.831 \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-    \item \textcolor{kth-coolgray80}{kth-coolgray80} {\color{kth-coolgray80} \rule{0.3\linewidth}{1mm} }
-\end{itemize}
-\end{itemize}
+\FloatBarrier
+\section{Hyperparameter tuning}
+\label{app:tuning}
 
-\textcolor{black}{black} {\color{black} \rule{\linewidth}{1mm} }
+Table~\ref{tab:appTuning} lists every setting that was tried. Settings were ranked by the average PCC of the four dimensions on the NISQA validation sets. Step~1 varied the learning rate and its schedule. Its best setting, a learning rate of $3\times10^{-4}$ with a cosine schedule, was the starting point for both step~2 and step~3, which were run in parallel and were not combined with each other. The highest validation score over all steps came from a four times higher weight on the dimension loss, which is the tuned model of Section~\ref{sec:resultsTuning}. All rows use the checkpoint with the best validation average of the four dimensions.
 
-% Include an example of using nomenclature
-\ifnomenclature
-    \cleardoublepage
-    \chapter{Main equations}
-    \label{ch:NomenclatureExamples}
-    This appendix gives some examples of equations that are used throughout this thesis.
-    \section{A simple example}
-    The following example is adapted from Figure 1 of the documentation for the package nomencl (\url{https://ctan.org/pkg/nomencl}).
-    \begin{equation}\label{eq:mainEq}
-    a=\frac{N}{A}
-    \end{equation}
-    \nomenclature{$a$}{The number of angels per unit area\nomrefeq}%       %% include the equation number in the list
-    \nomenclature{$N$}{The number of angels per needle point\nomrefpage}%  %% include the page number in the list
-    \nomenclature{$A$}{The area of the needle point}%
-    The equation $\sigma = m a$%
-    \nomenclature{$\sigma$}{The total mass of angels per unit area\nomrefeqpage}%
-    \nomenclature{$m$}{The mass of one angel}
-follows easily from \Cref{eq:mainEq}.
+\begin{table}[!ht]
+  \centering
+  \caption{All settings in the hyperparameter tuning of the two-stage model (Experiment~A setting). \emph{Dims} is the average PCC of the four dimensions. Mean of three training runs, except for the single published MultiGauss checkpoint.}
+  \label{tab:appTuning}
+  \setlength{\tabcolsep}{4pt}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lccccc}
+    \toprule
+    & \multicolumn{2}{c}{NISQA validation} & \multicolumn{2}{c}{NISQA test} & PSTN \\
+    Setting & Dims & MOS & Dims & MOS & MOS \\
+    \midrule
+    \multicolumn{6}{l}{\emph{Step 1: learning rate and schedule}} \\
+    $3\times10^{-5}$, constant & 0.849 & 0.914 & 0.804 & 0.905 & 0.810 \\
+    $10^{-4}$, constant & 0.851 & 0.912 & 0.810 & 0.908 & 0.808 \\
+    $3\times10^{-4}$, constant & 0.851 & 0.914 & 0.810 & 0.912 & 0.813 \\
+    $10^{-3}$, constant & 0.851 & 0.912 & 0.805 & 0.906 & 0.807 \\
+    $3\times10^{-5}$, cosine & 0.847 & 0.917 & 0.801 & 0.912 & 0.814 \\
+    $10^{-4}$, cosine & 0.852 & 0.915 & 0.807 & 0.912 & 0.809 \\
+    $3\times10^{-4}$, cosine & 0.854 & 0.915 & 0.809 & 0.909 & 0.805 \\
+    $10^{-3}$, cosine & 0.854 & 0.912 & 0.804 & 0.903 & 0.803 \\
+    \midrule
+    \multicolumn{6}{l}{\emph{Step 2: weight decay and dropout}} \\
+    weight decay 0, dropout 0.1 & 0.849 & 0.908 & 0.805 & 0.902 & 0.796 \\
+    weight decay 0, dropout 0.3 & 0.854 & 0.915 & 0.809 & 0.909 & 0.805 \\
+    weight decay 0, dropout 0.5 & 0.856 & 0.914 & 0.811 & 0.914 & 0.816 \\
+    weight decay $10^{-3}$, dropout 0.1 & 0.849 & 0.909 & 0.804 & 0.900 & 0.788 \\
+    weight decay $10^{-3}$, dropout 0.3 & 0.854 & 0.916 & 0.809 & 0.909 & 0.809 \\
+    weight decay $10^{-3}$, dropout 0.5 & 0.856 & 0.914 & 0.810 & 0.915 & 0.814 \\
+    weight decay $10^{-2}$, dropout 0.1 & 0.849 & 0.912 & 0.804 & 0.906 & 0.803 \\
+    weight decay $10^{-2}$, dropout 0.3 & 0.853 & 0.916 & 0.804 & 0.910 & 0.811 \\
+    weight decay $10^{-2}$, dropout 0.5 & 0.856 & 0.914 & 0.805 & 0.907 & 0.815 \\
+    \midrule
+    \multicolumn{6}{l}{\emph{Step 3: weight of the dimension loss}} \\
+    weight 1 & 0.854 & 0.915 & 0.809 & 0.909 & 0.805 \\
+    weight 2 & 0.858 & 0.918 & 0.815 & 0.917 & 0.817 \\
+    weight 4 & 0.861 & 0.921 & 0.821 & 0.917 & 0.819 \\
+    weight 8 & 0.860 & 0.922 & 0.816 & 0.918 & 0.819 \\
+    \midrule
+    MultiGauss (published) & 0.855 & 0.923 & 0.814 & 0.912 & 0.801 \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
 
-    \section{An even simpler example}
-    The formula for the diameter of a circle is shown in \Cref{eq:secondEq} area of a circle in \cref{eq:thirdEq}.
-    \begin{equation}\label{eq:secondEq}
-    D_{circle}=2\pi r
-    \end{equation}
-    \nomenclature{$D_{circle}$}{The diameter of a circle\nomrefeqpage}%
-    \nomenclature{$r$}{The radius of a circle\nomrefeqpage}%
-
-    \begin{equation}\label{eq:thirdEq}
-    A_{circle}=\pi r^2
-    \end{equation}
-    \nomenclature{$A_{circle}$}{The area of a circle\nomrefeqpage}%
-
-    Some more text that refers to \eqref{eq:thirdEq}.
-\fi  %% end of nomenclature example
+\FloatBarrier
 
 \cleardoublepage
 % Information for authors
