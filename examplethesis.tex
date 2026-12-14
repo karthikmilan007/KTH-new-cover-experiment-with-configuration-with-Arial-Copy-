@@ -1211,18 +1211,19 @@ Each training step uses a batch of $B_\ell = 32$ fully labelled clips and $B_m =
   \centering
   \caption{How the two kinds of training clips are used.}
   \label{tab:trainingPaths}
-  \setlength{\tabcolsep}{4pt}
-  \begin{adjustbox}{max width=\textwidth}
-  \begin{tabular}{p{3.2cm}p{4.6cm}p{4.6cm}}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
     \toprule
-     & Fully labelled clip & MOS-only clip \\
+     & \textbf{Fully labelled clip} & \textbf{MOS-only clip} \\
     \midrule
-    Stage 1 loss & 4-D Gaussian NLL on the four dimension labels & none (no dimension labels) \\
-    Input $\vect{q}$ to Stage 2 & true dimension values $\vect{y}_d$ & Stage~1's predictions $\vect{\mu}_d$ \\
-    Stage 2 loss & Gaussian NLL on the MOS label & Gaussian NLL on the MOS label \\
+    Stage~1 loss & 4-D Gaussian NLL on the four dimension labels & None (no dimension labels) \\
+    \addlinespace[5pt]
+    Input $\vect{q}$ to Stage~2 & True dimension values $\vect{y}_d$ & Stage~1's predictions $\vect{\mu}_d$ \\
+    \addlinespace[5pt]
+    Stage~2 loss & Gaussian NLL on the MOS label & Gaussian NLL on the MOS label \\
     \bottomrule
   \end{tabular}
-  \end{adjustbox}
 \end{table}
 
 \subsection{Loss function}
@@ -1271,21 +1272,25 @@ Table~\ref{tab:twoStageVsMultiGauss} summarises how the two-stage model relates 
   \centering
   \caption{The two-stage model compared with MultiGauss.}
   \label{tab:twoStageVsMultiGauss}
-  \setlength{\tabcolsep}{4pt}
-  \begin{adjustbox}{max width=\textwidth}
-  \begin{tabular}{p{3.6cm}p{4.4cm}p{4.4cm}}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
     \toprule
-     & MultiGauss & Two-stage model \\
+     & \textbf{MultiGauss} & \textbf{Two-stage model} \\
     \midrule
-    Input features & \multicolumn{2}{c}{XLS-R, layer 12, frozen} \\
-    Encoder & \multicolumn{2}{c}{two convolutional layers, 32 channels} \\
-    Output & one 5-D Gaussian over all five quantities & 4-D Gaussian over the dimensions, plus a 1-D Gaussian over MOS \\
-    MOS predicted from & the encoded features & the encoded features and the predicted dimensions \\
-    Labels needed per clip & all five & all five, or MOS only \\
-    Covariance between MOS and the dimensions & modelled & not modelled \\
+    Input features & XLS-R layer 12, not fine-tuned & Same as MultiGauss \\
+    \addlinespace[5pt]
+    Encoder & Two convolutional layers with 32 channels & Same as MultiGauss \\
+    \addlinespace[5pt]
+    Output & One 5-D Gaussian over MOS and the four dimensions & One 4-D Gaussian over the dimensions and one 1-D Gaussian over MOS \\
+    \addlinespace[5pt]
+    MOS predicted from & Encoded features & Encoded features and dimension values \\
+    \addlinespace[5pt]
+    Labels needed per clip & All five & All five, or MOS only \\
+    \addlinespace[5pt]
+    Covariance between MOS and dimensions & Modelled & Not modelled \\
     \bottomrule
   \end{tabular}
-  \end{adjustbox}
 \end{table}
 
 The main advantage of the two-stage model is that it can learn from MOS-only clips. It also has a disadvantage. MultiGauss models the covariance between MOS and each dimension, so its output describes how their errors are related. The two-stage model predicts MOS from the dimensions instead, and its output distributions do not include this covariance. In addition, errors in the predicted dimensions are passed on to the MOS prediction, which the joint model avoids.
