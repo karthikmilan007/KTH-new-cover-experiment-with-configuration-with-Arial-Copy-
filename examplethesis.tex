@@ -1803,7 +1803,7 @@ Table~\ref{tab:appSettings} lists the settings shared by all models trained in t
     Optimiser & Adam, constant learning rate $10^{-4}$, no weight decay \\
     Gradient clipping & maximum norm 5 \\
     Batch size & 64 clips, drawn at random with replacement \\
-    Steps per epoch & 350 \\
+    Steps per epoch & 350 for every model; one step is one batch of 64 clips (Table~\ref{tab:appBatches}) \\
     Maximum number of epochs & 30 \\
     Early stopping & after 15 epochs without improvement \\
     Checkpoint selection & highest MOS PCC reached on either NISQA validation set \\
