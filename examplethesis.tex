@@ -2062,6 +2062,10 @@ Table~\ref{tab:appTuning} lists every setting that was tried. Settings were rank
 \cleardoublepage
 \clearpage\thispagestyle{empty}\mbox{} % empty page with backcover on the other side
 \kthbackcover
+% The For DIVA page and the acronyms.tex listing are switched off, as they are
+% administrative output and not part of the thesis. Remove the comment
+% environment to print them again, e.g. if needed for the DiVA registration.
+\begin{comment}
 \fancyhead{}  % Do not use header on this extra page or pages
 \section*{€€€€ For DIVA €€€€}
 \lstset{numbers=none} %% remove any list line numbering
@@ -2090,6 +2094,6 @@ commentstyle=\color{black}, backgroundcolor=\color{white}]{lib/acronyms-for-pdfl
 }
 {}
 \fi
-
+\end{comment}
 
 \end{document}
