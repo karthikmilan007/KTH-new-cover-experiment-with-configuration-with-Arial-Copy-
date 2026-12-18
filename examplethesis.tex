@@ -1250,7 +1250,19 @@ For a fully labelled clip, Stage~2 receives the true dimension values, $\vect{q}
   + \underbrace{\frac{1}{B_m}\sum_{j=1}^{B_m} \ell_{m,j}\big(\vect{q} = \vect{\mu}_{d,j}\big)}_{\text{MOS, MOS-only clips}}.
   \label{eq:totalLoss}
 \end{equation}
-The three terms have equal weight. The fully labelled and the MOS-only clips are passed through the model separately, and their losses are added before a single update of all the weights.
+Here $B_\ell$ and $B_m$ are the numbers of fully labelled and MOS-only clips in a batch (Section~\ref{sec:training}). Each term is an average over its own clips, so the three terms have equal weight, while a single clip is weighted by $1/B_\ell$ or $1/B_m$. In the main experiments $B_\ell = B_m = 32$, so every clip has the same weight; in the batch-ratio study (Section~\ref{sec:designStudyResults}) the two differ. The fully labelled and the MOS-only clips are passed through the model separately, and their losses are added before a single update of all the weights.
+
+The first two terms are the exact negative log-likelihood of the five labels of a fully labelled clip. For a MOS-only clip, the exact loss would be $-\log p(y_m \mid \vect{x})$, where Stage~2 is averaged over the dimension values that Stage~1 considers likely, $p(\vect{q} \mid \vect{x}) = \mathcal{N}(\vect{\mu}_d, \vect{\Sigma}_d)$. By Jensen's inequality, the expected log-likelihood under this distribution is a lower bound on $\log p(y_m \mid \vect{x})$, the evidence:
+\begin{equation}
+  \begin{aligned}
+  \log p(y_m \mid \vect{x})
+  &= \log \int p(y_m \mid \vect{x}, \vect{q})\, p(\vect{q} \mid \vect{x})\, \mathrm{d}\vect{q} \\
+  &\geq \mathbb{E}_{\vect{q} \sim p(\vect{q} \mid \vect{x})}\big[\log p(y_m \mid \vect{x}, \vect{q})\big] \\
+  &\approx \log p\big(y_m \mid \vect{x}, \vect{q} = \vect{\mu}_d\big) = -\ell_m\big(\vect{q} = \vect{\mu}_d\big).
+  \end{aligned}
+  \label{eq:evidenceBound}
+\end{equation}
+The last term of Equation~\eqref{eq:totalLoss} approximates this bound by evaluating Stage~2 at the predicted mean $\vect{\mu}_d$ instead of averaging over the distribution. Minimising it therefore pushes up an approximate lower bound on the likelihood of the MOS-only labels, which is the reason the MOS-only clips can train the whole model.
 
 \subsection{How the MOS-only data reaches the first stage}
 
