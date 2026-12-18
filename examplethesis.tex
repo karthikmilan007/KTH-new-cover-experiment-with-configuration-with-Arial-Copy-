@@ -1002,6 +1002,10 @@ The PSTN corpus~\cite{mittag_pstn_2020} contains real telephone calls made over 
 
 BVCC~\cite{cooper_ssw_2021} contains synthetic speech from \gls{TTS} and voice conversion systems, rated for naturalness on a MOS scale. Its validation set of 387 clips is used only to evaluate how well the models generalise to a domain none of them was trained on.
 
+\subsection{TCD-VoIP}
+
+TCD-VoIP~\cite{harte_tcdvoip_2015} contains speech with degradations typical of \gls{VoIP} calls: chopped speech, clipping, competing speakers, echo and background noise, rated with ACR tests on a MOS scale. Like BVCC, it is used only to evaluate how well the models generalise to a domain none of them was trained on. All 383 clips are used, because the corpus has no separate validation or test split.
+
 \subsection{Overlap check}
 
 Before evaluation, the data was checked for overlap between training and evaluation sets. The NISQA validation sets share no clips and no source recordings with the NISQA training sets, and PSTN\_VAL2K shares no clips with PSTN\_TRAIN12K.
@@ -1118,7 +1122,7 @@ is also reported, as it measures the error on the original rating scale and ther
 
 \subsection{Evaluation sets}
 
-Results are reported for each evaluation set on its own, and for sets combined (\emph{pooled}) into one. Pooling several sets tests whether the model's scores are consistent across them, because a clip from one set is ranked against clips from the others. Pooling is used for the three NISQA test sets, the two NISQA validation sets, and the NISQA and PSTN mix of Experiment~A.
+Results are reported for each evaluation set on its own, and for sets combined (\emph{pooled}) into one. Pooling several sets tests whether the model's scores are consistent across them, because a clip from one set is ranked against clips from the others. Pooling is used for the three NISQA test sets, the two NISQA validation sets, the NISQA and PSTN mix of Experiment~A, and a mix of 383 clips each from NISQA, PSTN, BVCC and TCD-VoIP.
 
 \subsection{Repeated runs and significance}
 
