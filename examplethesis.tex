@@ -1316,7 +1316,7 @@ The main advantage of the two-stage model is that it can learn from MOS-only cli
 
 The model was implemented in PyTorch~\cite{paszke_pytorch_2019}, building on the published MultiGauss code. All model and training settings are defined in configuration files with the gin-config library, and a copy of the configuration is stored with every trained model, so each run can be reproduced. Each experiment is kept in its own folder with its own copy of the model, training and evaluation code. Later changes therefore cannot affect earlier results.
 
-The XLS-R features were computed once and stored, and the training data is held in memory during training. Training was run on a computing cluster with NVIDIA GH200 GPUs, one GPU per run. One training run of the two-stage model took between about 35 and 85 minutes, depending on the amount of data. The central part of the training code, one training step, is given in Appendix~\ref{app:trainingStep}.
+The XLS-R features were computed once and stored, and the training data is held in memory during training. Training was run on a computing cluster with NVIDIA GH200 GPUs, one GPU per run. One training run of the two-stage model took between about 35 and 85 minutes, depending on the amount of data. One training step is given as pseudocode in Appendix~\ref{app:trainingStep}.
 
 \cleardoublepage
 \chapter{Results and Analysis}
@@ -1735,50 +1735,31 @@ The offset in the MOS predictions was identified but not corrected. The next ste
 \chapter{Training step of the two-stage model}
 \label{app:trainingStep}
 
-The listing below shows one training step of the two-stage model, corresponding to Equation~\eqref{eq:totalLoss}. It is taken from the training code used for the experiments, with code for options not used in this thesis removed. \texttt{labelled} is a batch of fully labelled clips and \texttt{mos\_only} a batch of MOS-only clips.
+The training step of the two-stage model, corresponding to Equation~\eqref{eq:totalLoss}, is given in Algorithm~\ref{alg:trainingStep}. As in the MultiGauss code, the log-determinant in $\ell_d$ is floored at $10^{-6}$, and the variance in $\ell_m$ is kept at or above $10^{-6}$.
 
-\begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, columns=fullflexible]
-def multivariate_gnll(means, targets, covariance, eps=1e-6):
-    """Multivariate Gaussian negative log-likelihood (Stage 1).
-    As in the MultiGauss code, the log-determinant is floored at eps."""
-    log_det = torch.maximum(torch.logdet(covariance),
-                            torch.tensor(eps, device=means.device))
-    diff = (means - targets).unsqueeze(-1)
-    mahalanobis = diff.transpose(1, 2) @ torch.inverse(covariance) @ diff
-    return torch.mean(mahalanobis.squeeze() / 2 + log_det / 2)
-
-def univariate_gnll(means, targets, variance, eps=1e-6):
-    """Univariate Gaussian negative log-likelihood (Stage 2)."""
-    variance = torch.clamp(variance.reshape(-1), min=eps)
-    diff = means.reshape(-1) - targets.reshape(-1)
-    return torch.mean(torch.log(2 * torch.pi * variance) / 2
-                      + diff.pow(2) / (2 * variance))
-
-def train_step(model, optimizer, labelled, mos_only):
-    # Fully labelled clips: label columns are [mos, noi, col, dis, loud].
-    features, labels = labelled
-    mos_targets, dim_targets = labels[:, 0], labels[:, 1:5]
-
-    encoded = model.projection_head.encode(features)       # shared encoder
-    dim_means, dim_cov = model.projection_head.decode(encoded)  # Stage 1
-    # Stage 2 with teacher forcing: true dimension values as input.
-    mos_means, mos_var = model.mos_head(encoded, dim_targets)
-
-    loss = multivariate_gnll(dim_means, dim_targets, dim_cov)  # dimensions
-    loss = loss + univariate_gnll(mos_means, mos_targets, mos_var)  # MOS
-
-    # MOS-only clips: full cascade, Stage 2 gets Stage 1's predictions.
-    # The predictions are not detached, so this loss also trains Stage 1.
-    features_m, mos_targets_m = mos_only
-    (mos_means_m, mos_var_m), _ = model(features_m)
-    loss = loss + univariate_gnll(mos_means_m, mos_targets_m, mos_var_m)
-
-    optimizer.zero_grad()
-    loss.backward()
-    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5)
-    optimizer.step()
-    return loss.item()
-\end{lstlisting}
+\begin{algorithm}[!ht]
+  \caption{One training step of the two-stage model.}
+  \label{alg:trainingStep}
+  \begin{algorithmic}[1]
+    \REQUIRE fully labelled clips $\{(\vect{x}_i, \vect{y}_{d,i}, y_{m,i})\}_{i=1}^{B_\ell}$, MOS-only clips $\{(\vect{x}_j, y_{m,j})\}_{j=1}^{B_m}$, model weights $\theta$
+    \STATE $\mathcal{L} \gets 0$
+    \FOR{each fully labelled clip $i$}
+      \STATE $\vect{h}_i \gets$ shared encoder$(\vect{x}_i)$
+      \STATE $(\vect{\mu}_{d,i}, \vect{\Sigma}_{d,i}) \gets$ Stage~1$(\vect{h}_i)$
+      \STATE $(\mu_{m,i}, \sigma^2_{m,i}) \gets g(\vect{h}_i, \vect{y}_{d,i})$ \COMMENT{teacher forcing: true dimensions}
+      \STATE $\mathcal{L} \gets \mathcal{L} + \frac{1}{B_\ell}\big(\ell_{d,i} + \ell_{m,i}\big)$ \COMMENT{Equations~\eqref{eq:dimLoss} and \eqref{eq:mosLoss}}
+    \ENDFOR
+    \FOR{each MOS-only clip $j$}
+      \STATE $\vect{h}_j \gets$ shared encoder$(\vect{x}_j)$
+      \STATE $(\vect{\mu}_{d,j}, \vect{\Sigma}_{d,j}) \gets$ Stage~1$(\vect{h}_j)$
+      \STATE $(\mu_{m,j}, \sigma^2_{m,j}) \gets g(\vect{h}_j, \vect{\mu}_{d,j})$ \COMMENT{predicted dimensions, not treated as constants}
+      \STATE $\mathcal{L} \gets \mathcal{L} + \frac{1}{B_m}\,\ell_{m,j}$
+    \ENDFOR
+    \STATE compute $\nabla_\theta \mathcal{L}$, through both stages and the shared encoder
+    \STATE clip the gradient to a maximum norm of 5
+    \STATE update $\theta$ with Adam
+  \end{algorithmic}
+\end{algorithm}
 
 \cleardoublepage
 \chapter{Training settings}
